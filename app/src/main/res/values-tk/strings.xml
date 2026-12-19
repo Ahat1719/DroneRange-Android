@@ -1,0 +1,51 @@
+<resources>
+    <string name="app_name">DroneRange</string>
+    <string name="app_subtitle">UÇUŞ ARALYGYNY MEÝILNAMALAŞDYRYJY</string>
+    <string name="tab_map">Karta</string>
+    <string name="tab_catalog">Dronlar</string>
+    <string name="tab_calculator">Hasaplama</string>
+
+    <string name="card_model">SAÝLANAN UÇUŞ APPARATY</string>
+    <string name="card_radius">HASAPNAN RADIUS</string>
+    <string name="unit_km_short">%.1f km</string>
+    <string name="unit_km_precise">%.2f km</string>
+    <string name="unit_min_short">%.1f min</string>
+    <string name="start_point_title">BAŞLANGYÇ NOKADY</string>
+    <string name="start_point_hint">Başlangyç nokadyny üýtgetmek üçin kartada basyň.</string>
+    <string name="zone_center_label">Zolagyň merkezi: %.5f, %.5f</string>
+    <string name="map_disclaimer">Diňe deslapky hasaplama zolagy. Kepillendirilen aragatnaşyk ýa-da rugsat berlen howa giňişligi däl.</string>
+    <string name="center_on_start">Merkeze</string>
+
+    <string name="catalog_title">Dron KATALOGY</string>
+    <string name="catalog_count">Bazada %1$d model bar</string>
+    <string name="add_drone">Goşmak</string>
+    <string name="search_drone">Ady boýunça gözleg</string>
+    <string name="filter_all">Ählisi</string>
+    <string name="selected_badge">SAÝLANAN</string>
+    <string name="custom_badge">ULANYJY</string>
+    <string name="drone_specs">%1$d min • aragatnaşyk %2$s km • %3$d mA·sag</string>
+    <string name="edit_drone">Üýtgetmek</string>
+    <string name="delete_drone">Pozmak</string>
+    <string name="dialog_new_drone">Täze dron modeli</string>
+    <string name="dialog_edit_drone">Modeli üýtgetmek</string>
+    <string name="field_name">Ady</string>
+    <string name="field_manufacturer">Öndüriji</string>
+    <string name="field_category">Kategoriýa (Camera, FPV, Industrial…)</string>
+    <string name="field_endurance">Uçuş wagty, min</string>
+    <string name="field_speed">Kreyser tizligi, km/sag</string>
+    <string name="field_link">Aragatnaşyk aralygy, km</string>
+    <string name="field_battery">Batareýa, mA·sag</string>
+    <string name="field_notes">Bellik</string>
+    <string name="error_invalid_drone">Ady, uçuş wagtyny we 0-dan uly tizligi giriziň.</string>
+    <string name="save">Ýatda saklamak</string>
+    <string name="cancel">Ýatyr</string>
+
+    <string name="calc_title">ARALYGYŇ HASAPMASy</string>
+    <string name="calc_radius_label">Yzyna dolanmaly deslapky radius</string>
+    <string name="calc_usable_time">Peýdalanyp bolýan wagt: %1$.1f min</string>
+    <string name="calc_round_trip_time">Baryp-gelmek wagty: %1$.1f min</string>
+    <string name="calc_reserve">Batareýa ätiýajy: %1$d%%</string>
+    <string name="calc_wind">Şemalyň täsiri: %1$d%%</string>
+    <string name="calc_method">Deslapky baha: ätiýaçdan galan uçuş wagty şemala görä düzedilen tizlik bilen gidiş we gaýdyş böleklerine bölünýär.</string>
+    <string name="calc_disclaimer">Üns beriň: bu diňe deslapky baha. Batareýanyň işini, radioaragatnaşygy ýa-da uçuş rugsadyny kepillendirmeýär.</string>
+</resources>

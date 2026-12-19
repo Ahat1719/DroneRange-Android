@@ -1,0 +1,51 @@
+<resources>
+    <string name="app_name">DroneRange</string>
+    <string name="app_subtitle">ПЛАНИРОВАНИЕ ДАЛЬНОСТИ БПЛА</string>
+    <string name="tab_map">Карта</string>
+    <string name="tab_catalog">Дроны</string>
+    <string name="tab_calculator">Расчёт</string>
+
+    <string name="card_model">МОДЕЛЬ БПЛА</string>
+    <string name="card_radius">РАСЧЁТНЫЙ РАДИУС</string>
+    <string name="unit_km_short">%.1f км</string>
+    <string name="unit_km_precise">%.2f км</string>
+    <string name="unit_min_short">%.1f мин</string>
+    <string name="start_point_title">ТОЧКА СТАРТА</string>
+    <string name="start_point_hint">Нажмите на карту, чтобы переместить точку старта.</string>
+    <string name="zone_center_label">Центр зоны: %.5f, %.5f</string>
+    <string name="map_disclaimer">Предварительная расчётная зона, а не гарантированная связь или разрешённый воздушный коридор.</string>
+    <string name="center_on_start">К центру</string>
+
+    <string name="catalog_title">КАТАЛОГ БПЛА</string>
+    <string name="catalog_count">%1$d моделей в текущей базе</string>
+    <string name="add_drone">Добавить</string>
+    <string name="search_drone">Поиск по названию</string>
+    <string name="filter_all">Все</string>
+    <string name="selected_badge">ВЫБРАНО</string>
+    <string name="custom_badge">ПОЛЬЗ.</string>
+    <string name="drone_specs">%1$d мин • связь до %2$s км • %3$d мА·ч</string>
+    <string name="edit_drone">Изменить</string>
+    <string name="delete_drone">Удалить</string>
+    <string name="dialog_new_drone">Новая модель БПЛА</string>
+    <string name="dialog_edit_drone">Редактирование модели</string>
+    <string name="field_name">Название</string>
+    <string name="field_manufacturer">Производитель</string>
+    <string name="field_category">Категория (FPV, Camera, Industrial…)</string>
+    <string name="field_endurance">Время полёта, мин</string>
+    <string name="field_speed">Крейсерская скорость, км/ч</string>
+    <string name="field_link">Дальность связи, км</string>
+    <string name="field_battery">Аккумулятор, мА·ч</string>
+    <string name="field_notes">Примечание</string>
+    <string name="error_invalid_drone">Укажите название, время полёта и скорость &gt; 0.</string>
+    <string name="save">Сохранить</string>
+    <string name="cancel">Отмена</string>
+
+    <string name="calc_title">РАСЧЁТ ДАЛЬНОСТИ</string>
+    <string name="calc_radius_label">Предварительный радиус с возвращением</string>
+    <string name="calc_usable_time">Используемое время: %1$.1f мин</string>
+    <string name="calc_round_trip_time">Время туда и обратно: %1$.1f мин</string>
+    <string name="calc_reserve">Резерв аккумулятора: %1$d%%</string>
+    <string name="calc_wind">Поправка на ветер: %1$d%%</string>
+    <string name="calc_method">Предварительная оценка: время полёта за вычетом резерва делится на путь туда и обратно с учётом поправки скорости на ветер.</string>
+    <string name="calc_disclaimer">Важно: это предварительная оценка, а не гарантированная дальность полёта, радиосвязи или разрешение на полёт.</string>
+</resources>

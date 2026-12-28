@@ -48,4 +48,8 @@
     <string name="calc_wind">Wind speed penalty: %1$d%%</string>
     <string name="calc_method">Preliminary estimate only: usable endurance (minus reserve) is split between outbound and return legs using wind-adjusted cruise speed.</string>
     <string name="calc_disclaimer">Warning: preliminary planning estimate only. Does not guarantee battery performance, radio link, terrain clearance, or legal permission.</string>
+    <string name="map_layer_switcher">Map layer</string>
+    <string name="map_layer_standard">OSM Standard</string>
+    <string name="map_layer_topo">Topographic</string>
+    <string name="map_layer_satellite">Satellite</string>
 </resources>

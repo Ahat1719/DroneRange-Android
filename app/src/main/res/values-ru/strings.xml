@@ -48,4 +48,8 @@
     <string name="calc_wind">Поправка на ветер: %1$d%%</string>
     <string name="calc_method">Предварительная оценка: время полёта за вычетом резерва делится на путь туда и обратно с учётом поправки скорости на ветер.</string>
     <string name="calc_disclaimer">Важно: это предварительная оценка, а не гарантированная дальность полёта, радиосвязи или разрешение на полёт.</string>
+    <string name="map_layer_switcher">Слой карты</string>
+    <string name="map_layer_standard">Обычная (OSM)</string>
+    <string name="map_layer_topo">Топографическая</string>
+    <string name="map_layer_satellite">Спутник</string>
 </resources>

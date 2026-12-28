@@ -44,6 +44,10 @@
     <string name="calc_radius_label">Yzyna dolanmaly deslapky radius</string>
     <string name="calc_usable_time">Peýdalanyp bolýan wagt: %1$.1f min</string>
     <string name="calc_round_trip_time">Baryp-gelmek wagty: %1$.1f min</string>
+    <string name="map_layer_switcher">Слой карты</string>
+    <string name="map_layer_standard">Обычная (OSM)</string>
+    <string name="map_layer_topo">Топографическая</string>
+    <string name="map_layer_satellite">Спутник</string>
     <string name="calc_reserve">Batareýa ätiýajy: %1$d%%</string>
     <string name="calc_wind">Şemalyň täsiri: %1$d%%</string>
     <string name="calc_method">Deslapky baha: ätiýaçdan galan uçuş wagty şemala görä düzedilen tizlik bilen gidiş we gaýdyş böleklerine bölünýär.</string>

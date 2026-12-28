@@ -41,6 +41,7 @@ import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polygon
+import org.osmdroid.views.overlay.Polyline
 import org.osmdroid.views.overlay.ScaleBarOverlay
 import org.osmdroid.views.overlay.compass.CompassOverlay
 import org.osmdroid.views.overlay.compass.InternalCompassOrientationProvider
@@ -88,6 +89,8 @@ fun OsmMap(
     longitude: Double,
     radiusKm: Double,
     controlRangeKm: Double,
+    targetLat: Double?,
+    targetLon: Double?,
     layer: MapLayerType,
     onLayerChange: (MapLayerType) -> Unit,
     centerTrigger: Int,
@@ -218,6 +221,23 @@ fun OsmMap(
                     map.overlays.add(rangeCircle)
                     map.overlays.add(centerMarker)
                     map.overlays.add(startMarker)
+
+                    if (targetLat != null && targetLon != null) {
+                        val targetPoint = GeoPoint(targetLat, targetLon)
+                        val line = Polyline(map).apply {
+                            setPoints(listOf(center, targetPoint))
+                            outlinePaint.color = android.graphics.Color.rgb(156, 137, 201)
+                            outlinePaint.strokeWidth = 5f
+                        }
+                        val targetMarker = Marker(map).apply {
+                            position = targetPoint
+                            title = "Target"
+                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                        }
+                        map.overlays.add(line)
+                        map.overlays.add(targetMarker)
+                    }
+
                     map.overlays.add(scaleBarOverlay)
                     map.overlays.add(compassOverlay)
                     map.invalidate()

@@ -52,4 +52,15 @@
     <string name="map_layer_standard">Обычная (OSM)</string>
     <string name="map_layer_topo">Топографическая</string>
     <string name="map_layer_satellite">Спутник</string>
+    <string name="gps_button">GPS</string>
+    <string name="gps_unavailable">Координаты недоступны. Включите GPS или повторите.</string>
+    <string name="saved_points">Точки</string>
+    <string name="save_current_point">Сохранить точку</string>
+    <string name="point_name_hint">Название (например, База, Поле)</string>
+    <string name="delete_point">Удалить</string>
+    <string name="target_mode">Цель</string>
+    <string name="clear_target">Сброс</string>
+    <string name="target_info">Цель: %1$.2f км • %2$.0f°</string>
+    <string name="target_in_range">В пределах расчётного радиуса</string>
+    <string name="target_out_of_range">За пределами расчётного радиуса</string>
 </resources>

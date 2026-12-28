@@ -1,5 +1,14 @@
 package com.dronerange.app.ui
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,12 +25,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.core.content.ContextCompat
 import com.dronerange.app.R
 import com.dronerange.app.data.AppLanguage
 import com.dronerange.app.data.AppPreferences
 import com.dronerange.app.data.Drone
 import com.dronerange.app.data.DroneRepository
+import com.dronerange.app.data.GeoMetrics
 import com.dronerange.app.data.RangeCalculator
+import com.dronerange.app.data.SavedPoint
 import java.util.Locale
 
 private enum class Tab { MAP, CATALOG, CALCULATOR }
@@ -49,6 +61,10 @@ fun DroneRangeApp(
     val initialLocation = remember { prefs.getStartLocation() }
     var latitude by remember { mutableDoubleStateOf(initialLocation.first) }
     var longitude by remember { mutableDoubleStateOf(initialLocation.second) }
+
+    var savedPoints by remember { mutableStateOf(prefs.getSavedPoints()) }
+    var targetLat by remember { mutableStateOf<Double?>(null) }
+    var targetLon by remember { mutableStateOf<Double?>(null) }
 
     var reserve by remember { mutableFloatStateOf(30f) }
     var wind by remember { mutableFloatStateOf(0f) }
@@ -135,24 +151,47 @@ fun DroneRangeApp(
                 .padding(padding)
         ) {
             val isTablet = maxWidth >= 840.dp
+            val mapCallbacks: @Composable (Modifier) -> Unit = { mod ->
+                MapScreen(
+                    modifier = mod,
+                    drones = allDrones,
+                    selected = selectedDrone,
+                    latitude = latitude,
+                    longitude = longitude,
+                    targetLat = targetLat,
+                    targetLon = targetLon,
+                    onTargetChange = { lat, lon -> targetLat = lat; targetLon = lon },
+                    savedPoints = savedPoints,
+                    onSavePoint = { name ->
+                        val updated = savedPoints + SavedPoint(
+                            id = System.currentTimeMillis(),
+                            name = name,
+                            latitude = latitude,
+                            longitude = longitude
+                        )
+                        savedPoints = updated
+                        prefs.setSavedPoints(updated)
+                    },
+                    onDeletePoint = { pt ->
+                        val updated = savedPoints.filterNot { it.id == pt.id }
+                        savedPoints = updated
+                        prefs.setSavedPoints(updated)
+                    },
+                    reservePercent = reserve.toInt(),
+                    windPenaltyPercent = wind.toInt(),
+                    mapLayer = mapLayer,
+                    onMapLayerChange = { mapLayer = it },
+                    onSelectDrone = ::selectDrone,
+                    onLocationChange = ::updateLocation
+                )
+            }
+
             if (isTablet) {
                 Row(
                     modifier = Modifier.fillMaxSize().padding(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    MapScreen(
-                        modifier = Modifier.weight(1.35f).fillMaxHeight(),
-                        drones = allDrones,
-                        selected = selectedDrone,
-                        latitude = latitude,
-                        longitude = longitude,
-                        reservePercent = reserve.toInt(),
-                        windPenaltyPercent = wind.toInt(),
-                        mapLayer = mapLayer,
-                        onMapLayerChange = { mapLayer = it },
-                        onSelectDrone = ::selectDrone,
-                        onLocationChange = ::updateLocation
-                    )
+                    mapCallbacks(Modifier.weight(1.35f).fillMaxHeight())
                     Surface(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         color = MaterialTheme.colorScheme.background
@@ -177,19 +216,7 @@ fun DroneRangeApp(
                 }
             } else {
                 when (tab) {
-                    Tab.MAP -> MapScreen(
-                        modifier = Modifier.fillMaxSize().padding(12.dp),
-                        drones = allDrones,
-                        selected = selectedDrone,
-                        latitude = latitude,
-                        longitude = longitude,
-                        reservePercent = reserve.toInt(),
-                        windPenaltyPercent = wind.toInt(),
-                        mapLayer = mapLayer,
-                        onMapLayerChange = { mapLayer = it },
-                        onSelectDrone = ::selectDrone,
-                        onLocationChange = ::updateLocation
-                    )
+                    Tab.MAP -> mapCallbacks(Modifier.fillMaxSize().padding(12.dp))
                     Tab.CATALOG -> CatalogContent(
                         modifier = Modifier.padding(12.dp),
                         drones = allDrones,
@@ -210,6 +237,15 @@ fun DroneRangeApp(
             }
         }
     }
+}
+
+@SuppressLint("MissingPermission")
+private fun readBestLastLocation(context: Context): Location? {
+    val manager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return null
+    val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+    return providers.mapNotNull { provider ->
+        runCatching { manager.getLastKnownLocation(provider) }.getOrNull()
+    }.maxByOrNull { it.time }
 }
 
 @Composable
@@ -249,6 +285,12 @@ private fun MapScreen(
     selected: Drone,
     latitude: Double,
     longitude: Double,
+    targetLat: Double?,
+    targetLon: Double?,
+    onTargetChange: (Double?, Double?) -> Unit,
+    savedPoints: List<SavedPoint>,
+    onSavePoint: (String) -> Unit,
+    onDeletePoint: (SavedPoint) -> Unit,
     reservePercent: Int,
     windPenaltyPercent: Int,
     mapLayer: MapLayerType,
@@ -256,6 +298,7 @@ private fun MapScreen(
     onSelectDrone: (Drone) -> Unit,
     onLocationChange: (Double, Double) -> Unit
 ) {
+    val context = LocalContext.current
     val estimate = RangeCalculator.estimate(
         enduranceMinutes = selected.enduranceMinutes,
         speedKmh = selected.cruiseSpeedKmh,
@@ -264,6 +307,33 @@ private fun MapScreen(
     )
     var dropdownExpanded by remember { mutableStateOf(false) }
     var centerTrigger by remember { mutableIntStateOf(0) }
+    var targetMode by remember { mutableStateOf(false) }
+    var showPointsDialog by remember { mutableStateOf(false) }
+    var newPointName by remember { mutableStateOf("") }
+
+    val gpsUnavailableMsg = stringResource(R.string.gps_unavailable)
+
+    val triggerGpsFix: () -> Unit = {
+        val loc = readBestLastLocation(context)
+        if (loc != null) {
+            onLocationChange(loc.latitude, loc.longitude)
+            centerTrigger++
+        } else {
+            Toast.makeText(context, gpsUnavailableMsg, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        val granted = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (granted) {
+            triggerGpsFix()
+        } else {
+            Toast.makeText(context, gpsUnavailableMsg, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Surface(
@@ -332,49 +402,183 @@ private fun MapScreen(
             longitude = longitude,
             radiusKm = estimate.returnSafeRadiusKm,
             controlRangeKm = selected.controlRangeKm,
+            targetLat = targetLat,
+            targetLon = targetLon,
             layer = mapLayer,
             onLayerChange = onMapLayerChange,
             centerTrigger = centerTrigger,
-            onPointSelected = onLocationChange,
+            onPointSelected = { lat, lon ->
+                if (targetMode) {
+                    onTargetChange(lat, lon)
+                    targetMode = false
+                } else {
+                    onLocationChange(lat, lon)
+                }
+            },
             modifier = Modifier.weight(1f).fillMaxWidth()
         )
 
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            stringResource(R.string.start_point_title),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                        Text(String.format(Locale.US, "%.5f, %.5f", latitude, longitude))
+                        Text(
+                            stringResource(R.string.zone_center_label).format(Locale.US, latitude, longitude),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.tertiary
+                        )
+                    }
+                    FilledTonalButton(onClick = { centerTrigger++ }) {
+                        Icon(Icons.Default.MyLocation, null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(stringResource(R.string.center_on_start))
+                    }
+                }
+
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    item {
+                        FilterChip(
+                            selected = false,
+                            onClick = {
+                                val fineOk = ContextCompat.checkSelfPermission(
+                                    context, Manifest.permission.ACCESS_FINE_LOCATION
+                                ) == PackageManager.PERMISSION_GRANTED
+                                val coarseOk = ContextCompat.checkSelfPermission(
+                                    context, Manifest.permission.ACCESS_COARSE_LOCATION
+                                ) == PackageManager.PERMISSION_GRANTED
+                                if (fineOk || coarseOk) {
+                                    triggerGpsFix()
+                                } else {
+                                    permissionLauncher.launch(
+                                        arrayOf(
+                                            Manifest.permission.ACCESS_FINE_LOCATION,
+                                            Manifest.permission.ACCESS_COARSE_LOCATION
+                                        )
+                                    )
+                                }
+                            },
+                            leadingIcon = { Icon(Icons.Default.GpsFixed, null, modifier = Modifier.size(16.dp)) },
+                            label = { Text(stringResource(R.string.gps_button)) }
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = targetMode,
+                            onClick = { targetMode = !targetMode },
+                            leadingIcon = { Icon(Icons.Default.TrackChanges, null, modifier = Modifier.size(16.dp)) },
+                            label = { Text(stringResource(R.string.target_mode)) }
+                        )
+                    }
+                    if (targetLat != null && targetLon != null) {
+                        item {
+                            FilterChip(
+                                selected = false,
+                                onClick = { onTargetChange(null, null) },
+                                label = { Text(stringResource(R.string.clear_target)) }
+                            )
+                        }
+                    }
+                    item {
+                        FilterChip(
+                            selected = false,
+                            onClick = { showPointsDialog = true },
+                            leadingIcon = { Icon(Icons.Default.Bookmarks, null, modifier = Modifier.size(16.dp)) },
+                            label = { Text("${stringResource(R.string.saved_points)} (${savedPoints.size})") }
+                        )
+                    }
+                }
+
+                if (targetLat != null && targetLon != null) {
+                    val dist = GeoMetrics.distanceKm(latitude, longitude, targetLat, targetLon)
+                    val bearing = GeoMetrics.bearingDeg(latitude, longitude, targetLat, targetLon)
+                    val inRange = dist <= estimate.returnSafeRadiusKm
                     Text(
-                        stringResource(R.string.start_point_title),
-                        style = MaterialTheme.typography.labelSmall,
+                        stringResource(R.string.target_info).format(Locale.US, dist, bearing),
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.secondary
                     )
-                    Text(String.format(Locale.US, "%.5f, %.5f", latitude, longitude))
                     Text(
-                        stringResource(R.string.zone_center_label).format(Locale.US, latitude, longitude),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.tertiary
-                    )
-                    Text(
-                        stringResource(R.string.start_point_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        stringResource(R.string.map_disclaimer),
+                        stringResource(if (inRange) R.string.target_in_range else R.string.target_out_of_range),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (inRange) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                     )
                 }
-                Spacer(Modifier.width(8.dp))
-                FilledTonalButton(onClick = { centerTrigger++ }) {
-                    Icon(Icons.Default.MyLocation, null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.center_on_start))
-                }
+
+                Text(
+                    stringResource(R.string.start_point_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    stringResource(R.string.map_disclaimer),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
+    }
+
+    if (showPointsDialog) {
+        AlertDialog(
+            onDismissRequest = { showPointsDialog = false },
+            title = { Text(stringResource(R.string.saved_points)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedTextField(
+                            value = newPointName,
+                            onValueChange = { newPointName = it },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                            label = { Text(stringResource(R.string.point_name_hint)) }
+                        )
+                        Button(
+                            onClick = {
+                                val title = newPointName.trim().ifBlank {
+                                    String.format(Locale.US, "%.4f, %.4f", latitude, longitude)
+                                }
+                                onSavePoint(title)
+                                newPointName = ""
+                            }
+                        ) { Text(stringResource(R.string.save)) }
+                    }
+                    LazyColumn(modifier = Modifier.heightIn(max = 260.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(savedPoints, key = { it.id }) { pt ->
+                            Card(
+                                modifier = Modifier.fillMaxWidth().clickable {
+                                    onLocationChange(pt.latitude, pt.longitude)
+                                    centerTrigger++
+                                    showPointsDialog = false
+                                },
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                            ) {
+                                Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(pt.name, style = MaterialTheme.typography.titleSmall)
+                                        Text(
+                                            String.format(Locale.US, "%.5f, %.5f", pt.latitude, pt.longitude),
+                                            style = MaterialTheme.typography.labelSmall
+                                        )
+                                    }
+                                    TextButton(onClick = { onDeletePoint(pt) }) {
+                                        Text(stringResource(R.string.delete_point), color = MaterialTheme.colorScheme.error)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showPointsDialog = false }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
     }
 }
 

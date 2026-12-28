@@ -50,11 +50,19 @@ class AppPreferences(context: Context) {
             .apply()
     }
 
+    fun getSavedPoints(): List<SavedPoint> =
+        SavedPoint.listFromJson(prefs.getString(KEY_SAVED_POINTS, "").orEmpty())
+
+    fun setSavedPoints(points: List<SavedPoint>) {
+        prefs.edit().putString(KEY_SAVED_POINTS, SavedPoint.listToJson(points)).apply()
+    }
+
     private companion object {
         const val KEY_LANG = "language_tag"
         const val KEY_SELECTED_DRONE_ID = "selected_drone_id"
         const val KEY_CUSTOM_DRONES = "custom_drones_json"
         const val KEY_START_LAT = "start_lat"
         const val KEY_START_LON = "start_lon"
+        const val KEY_SAVED_POINTS = "saved_points_json"
     }
 }

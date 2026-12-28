@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.dronerange.app.R
 import com.dronerange.app.data.AppLanguage
 import com.dronerange.app.data.AppPreferences
@@ -270,54 +271,65 @@ private fun MapScreen(
     var centerTrigger by remember { mutableIntStateOf(0) }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ExposedDropdownMenuBox(
-                expanded = dropdownExpanded,
-                onExpandedChange = { dropdownExpanded = it },
-                modifier = Modifier.weight(1.35f)
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .zIndex(2f),
+            color = MaterialTheme.colorScheme.background,
+            shadowElevation = 4.dp
+        ) {
+            Row(
+                modifier = Modifier.padding(bottom = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Card(
-                    modifier = Modifier.menuAnchor().fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                ExposedDropdownMenuBox(
+                    expanded = dropdownExpanded,
+                    onExpandedChange = { dropdownExpanded = it },
+                    modifier = Modifier.weight(1.35f)
                 ) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text(
-                            stringResource(R.string.card_model),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.secondary
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                    Card(
+                        modifier = Modifier.menuAnchor().fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(Modifier.padding(12.dp)) {
                             Text(
-                                selected.name,
-                                style = MaterialTheme.typography.titleMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
+                                stringResource(R.string.card_model),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.secondary
                             )
-                            Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    selected.name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                            }
+                        }
+                    }
+                    ExposedDropdownMenu(
+                        expanded = dropdownExpanded,
+                        onDismissRequest = { dropdownExpanded = false }
+                    ) {
+                        drones.forEach { item ->
+                            DropdownMenuItem(
+                                text = { Text("${item.name} (${item.manufacturer})") },
+                                onClick = {
+                                    dropdownExpanded = false
+                                    onSelectDrone(item)
+                                }
+                            )
                         }
                     }
                 }
-                ExposedDropdownMenu(
-                    expanded = dropdownExpanded,
-                    onDismissRequest = { dropdownExpanded = false }
-                ) {
-                    drones.forEach { item ->
-                        DropdownMenuItem(
-                            text = { Text("${item.name} (${item.manufacturer})") },
-                            onClick = {
-                                dropdownExpanded = false
-                                onSelectDrone(item)
-                            }
-                        )
-                    }
-                }
+                StatTile(
+                    label = stringResource(R.string.card_radius),
+                    value = stringResource(R.string.unit_km_short).format(Locale.US, estimate.returnSafeRadiusKm),
+                    modifier = Modifier.weight(0.85f)
+                )
             }
-            StatTile(
-                label = stringResource(R.string.card_radius),
-                value = stringResource(R.string.unit_km_short).format(Locale.US, estimate.returnSafeRadiusKm),
-                modifier = Modifier.weight(0.85f)
-            )
         }
 
         OsmMap(

@@ -52,4 +52,15 @@
     <string name="calc_wind">Şemalyň täsiri: %1$d%%</string>
     <string name="calc_method">Deslapky baha: ätiýaçdan galan uçuş wagty şemala görä düzedilen tizlik bilen gidiş we gaýdyş böleklerine bölünýär.</string>
     <string name="calc_disclaimer">Üns beriň: bu diňe deslapky baha. Batareýanyň işini, radioaragatnaşygy ýa-da uçuş rugsadyny kepillendirmeýär.</string>
+    <string name="gps_button">GPS</string>
+    <string name="gps_unavailable">Koordinatalar elýeterli däl. GPS açyň.</string>
+    <string name="saved_points">Nokatlar</string>
+    <string name="save_current_point">Nokady ýatla</string>
+    <string name="point_name_hint">Ady (meselem, Baza, Meýdan)</string>
+    <string name="delete_point">Pozmak</string>
+    <string name="target_mode">Maksat</string>
+    <string name="clear_target">Arassala</string>
+    <string name="target_info">Maksat: %1$.2f km • %2$.0f°</string>
+    <string name="target_in_range">Hasaplanan radiusyň içinde</string>
+    <string name="target_out_of_range">Hasaplanan radiusdan daşarda</string>
 </resources>

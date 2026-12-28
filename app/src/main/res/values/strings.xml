@@ -52,4 +52,15 @@
     <string name="map_layer_standard">OSM Standard</string>
     <string name="map_layer_topo">Topographic</string>
     <string name="map_layer_satellite">Satellite</string>
+    <string name="gps_button">GPS</string>
+    <string name="gps_unavailable">Location unavailable. Enable GPS or try again.</string>
+    <string name="saved_points">Saved</string>
+    <string name="save_current_point">Save start point</string>
+    <string name="point_name_hint">Point name (e.g. Base, Field A)</string>
+    <string name="delete_point">Delete</string>
+    <string name="target_mode">Target</string>
+    <string name="clear_target">Clear</string>
+    <string name="target_info">Target: %1$.2f km • %2$.0f°</string>
+    <string name="target_in_range">Within est. return radius</string>
+    <string name="target_out_of_range">Outside est. return radius</string>
 </resources>

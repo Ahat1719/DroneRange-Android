@@ -12,7 +12,7 @@
     <string name="unit_min_short">%.1f min</string>
     <string name="start_point_title">START POINT</string>
     <string name="start_point_hint">Tap the map to move the start point.</string>
-    <string name="zone_center_label">Zone center: %.5f, %.5f</string>
+    <string name="zone_center_label">Zone center: %1$.5f, %2$.5f</string>
     <string name="map_disclaimer">Preliminary planning zone only. Not a guaranteed RF link or authorized airspace.</string>
     <string name="center_on_start">Center</string>
 
